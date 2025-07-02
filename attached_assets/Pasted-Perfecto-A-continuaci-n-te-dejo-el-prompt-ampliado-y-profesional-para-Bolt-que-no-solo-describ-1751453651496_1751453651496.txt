@@ -1,0 +1,225 @@
+Perfecto. A continuación te dejo el **prompt ampliado y profesional para Bolt**, que no solo describe la estructura, sino también **qué variables del frontend se conectan a cada endpoint del backend**, con **detalles específicos de funcionamiento**, estilo de UI y arquitectura general.
+
+---
+
+## ✅ **Prompt completo para Bolt: SOC Power Analysis App**
+
+**Crea una aplicación fullstack profesional llamada “SOC Power Analysis App” para calcular tamaño de muestra, potencia estadística y curvas de potencia en estudios de carbono orgánico del suelo (SOC).**
+
+La app debe estar organizada con un **backend en Python (FastAPI)** y un **frontend en React + TypeScript + TailwindCSS**, siguiendo una arquitectura limpia y modular.
+
+---
+
+### 📁 Estructura del proyecto
+
+```
+soc-power-analysis/
+├── backend/
+│   ├── main.py                          # Servidor FastAPI
+│   ├── soc_power_functions_precise.py   # Funciones estadísticas
+│   ├── requirements.txt                 # Dependencias Python
+│   └── tests/
+│       └── test_power.py                # Tests unitarios
+├── frontend/
+│   ├── package.json
+│   ├── tsconfig.json
+│   ├── vite.config.ts
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── index.tsx
+│   │   ├── types/
+│   │   │   └── api.ts                   # Tipado de requests/responses
+│   │   ├── components/
+│   │   │   ├── SampleSizeCalculator.tsx
+│   │   │   ├── PowerCalculator.tsx
+│   │   │   └── PowerCurve.tsx
+│   │   └── services/
+│   │       └── api.ts                   # Axios para llamadas al backend
+└── README.md
+```
+
+---
+
+## 🔧 Backend - Python (FastAPI)
+
+### Endpoints que debe exponer:
+
+1. **POST `/calculate-sample-size`**
+
+   * Calcula tamaño de muestra necesario.
+   * Input (JSON):
+
+     ```json
+     {
+       "mu_1": number,
+       "mu_2": number,
+       "sigma_1": number,
+       "sigma_2": number,
+       "rho": number,
+       "sigma_delta": number,
+       "alpha": number,
+       "target_power": number
+     }
+     ```
+   * Output:
+
+     ```json
+     {
+       "required_sample_size": number
+     }
+     ```
+
+2. **POST `/calculate-power`**
+
+   * Calcula la potencia estadística.
+   * Input:
+
+     ```json
+     {
+       "mu_1": number,
+       "mu_2": number,
+       "sigma_1": number,
+       "sigma_2": number,
+       "rho": number,
+       "sigma_delta": number,
+       "alpha": number,
+       "n_samples": number
+     }
+     ```
+   * Output:
+
+     ```json
+     {
+       "calculated_power": number
+     }
+     ```
+
+3. **GET `/power-curve`**
+
+   * Devuelve un conjunto de puntos para graficar la curva de potencia.
+   * Output:
+
+     ```json
+     {
+       "data": [
+         { "sample_size": number, "power": number },
+         ...
+       ]
+     }
+     ```
+
+---
+
+## 🧮 Funciones requeridas (en `soc_power_functions_precise.py`)
+
+* `calculate_sample_size_precise()`: para `POST /calculate-sample-size`
+* `calculate_power_precise()`: para `POST /calculate-power`
+* `generate_power_curve_data()`: para `GET /power-curve`
+* (Opcional) `soc_to_co2_eq()` y `co2_eq_to_soc()` si se quiere extender la app
+
+---
+
+## 🎨 Frontend - React (TypeScript + TailwindCSS)
+
+### Componentes React
+
+#### 1. `SampleSizeCalculator.tsx`
+
+* Inputs del usuario:
+
+  * `mu_1`: promedio antes
+  * `mu_2`: promedio después
+  * `sigma_1`: desviación antes
+  * `sigma_2`: desviación después
+  * `rho`: correlación
+  * `sigma_delta`: desviación de las diferencias
+  * `alpha`: nivel de significancia (típicamente 0.05)
+  * `target_power`: potencia deseada (típicamente 0.8)
+* Al enviar, **llama al endpoint** `POST /calculate-sample-size`
+* Muestra el resultado `required_sample_size`
+
+#### 2. `PowerCalculator.tsx`
+
+* Inputs similares, pero en vez de `target_power`, el usuario elige:
+
+  * `n_samples`: número de muestras
+* Llama a `POST /calculate-power` y muestra `calculated_power`
+
+#### 3. `PowerCurve.tsx`
+
+* Llama a `GET /power-curve` para generar y graficar:
+
+  * Eje X: Tamaño de muestra
+  * Eje Y: Potencia
+* Usa un gráfico (como `recharts`) para mostrar la curva.
+
+---
+
+### 🌐 Conexión al Backend
+
+#### Archivo `frontend/src/services/api.ts`
+
+* Usa **Axios** para manejar las llamadas al backend:
+
+  ```ts
+  const API_URL = "http://localhost:8000";
+
+  export const calculateSampleSize = async (params: SampleSizeParams) => {
+    return await axios.post(`${API_URL}/calculate-sample-size`, params);
+  };
+
+  export const calculatePower = async (params: PowerParams) => {
+    return await axios.post(`${API_URL}/calculate-power`, params);
+  };
+
+  export const getPowerCurve = async () => {
+    return await axios.get(`${API_URL}/power-curve`);
+  };
+  ```
+
+---
+
+## 🧪 Testeo
+
+### Backend
+
+* Usar `pytest` en `tests/test_power.py` para verificar:
+
+  * Tamaño de muestra correcto para un caso conocido
+  * Potencia estimada para valores definidos
+
+---
+
+## 🔌 Comandos de desarrollo
+
+* **Backend:**
+
+  ```bash
+  cd backend
+  pip install -r requirements.txt
+  python main.py
+  ```
+
+* **Frontend:**
+
+  ```bash
+  cd frontend
+  npm install
+  npm run dev
+  ```
+
+---
+
+## 🎯 Resultado esperado
+
+Una aplicación completamente funcional que:
+
+* Calcula cuántas muestras se necesitan para detectar cambios en SOC
+* Estima la potencia estadística de estudios actuales
+* Muestra gráficamente la relación entre tamaño de muestra y potencia
+* Tiene una UI clara, científica y elegante, con **TailwindCSS**
+* Separa el frontend y backend de manera profesional
+
+---
+
+¿Querés que lo prepare también como `.bolt/config.json` para que lo cargues directo desde Bolt?

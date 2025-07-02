@@ -1,0 +1,174 @@
+Excelente. Vamos a llevar el prompt al nivel **enterprise-ready / producción científica** incluyendo prácticas de ingeniería de software, monitoreo, documentación, CI/CD y modularidad para escalar la aplicación a múltiples métodos estadísticos o aplicaciones similares.
+
+---
+
+## 🔥 **Prompt extendido PRO para Bolt: App científica de Power Analysis para SOC**
+
+**Objetivo:**
+Desarrollar una aplicación **escalable**, **modular** y **científicamente robusta** para el análisis estadístico de cambios en el carbono orgánico del suelo (SOC), utilizando como base el paper de de Gruijter et al. (2016).
+La aplicación debe servir a científicos de datos, agrónomos y técnicos para estimar tamaño de muestra, potencia estadística y visualizar curvas de potencia.
+
+---
+
+## 🧱 1. Estructura profesional del proyecto
+
+```
+soc-power-analysis/
+├── backend/
+│   ├── main.py                    # Entry point (FastAPI)
+│   ├── api_server.py              # Define endpoints y configuración CORS
+│   ├── soc_power_functions_precise.py  # Funciones estadísticas puras
+│   ├── models.py                  # Pydantic models
+│   ├── config.py                  # Parámetros de entorno y settings
+│   ├── logging_config.py          # Logging personalizado
+│   ├── requirements.txt
+│   ├── run_analysis.py            # CLI para uso por lotes o pipelines
+│   ├── tests/
+│   │   ├── __init__.py
+│   │   └── test_power.py          # Tests de backend con pytest
+│   └── docs/
+│       └── openapi.yaml           # Documentación de API para Swagger
+├── frontend/
+│   ├── package.json
+│   ├── vite.config.ts
+│   ├── tsconfig.json
+│   ├── tailwind.config.js
+│   ├── public/
+│   │   └── favicon.svg
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── index.tsx
+│   │   ├── types/
+│   │   │   └── api.ts
+│   │   ├── services/
+│   │   │   └── api.ts
+│   │   ├── components/
+│   │   │   ├── SampleSizeCalculator.tsx
+│   │   │   ├── PowerCalculator.tsx
+│   │   │   └── PowerCurve.tsx
+│   │   └── utils/
+│   │       └── validators.ts      # Validación de inputs en el front
+├── .bolt/
+│   └── config.json
+├── .env                          # Variables de entorno (backend)
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 🚀 2. Características clave
+
+### 🔁 Bidireccionalidad total
+
+Los formularios del frontend deben **sincronizar valores en tiempo real** con la curva y viceversa.
+Ejemplo: si el usuario cambia el tamaño de muestra manualmente, la potencia se recalcula automáticamente.
+
+---
+
+## 🔌 3. Conectividad Front–Back detallada
+
+### Variables Frontend ↔ Backend
+
+| Frontend Field       | Backend Param (FastAPI) | Tipo    | Descripción                           |
+| -------------------- | ----------------------- | ------- | ------------------------------------- |
+| `mu_1`, `mu_2`       | `mu_1`, `mu_2`          | `float` | Promedios de SOC antes/después        |
+| `sigma_1`, `sigma_2` | `sigma_1`, `sigma_2`    | `float` | Desviaciones estándar                 |
+| `rho`                | `rho`                   | `float` | Correlación entre medidas pareadas    |
+| `sigma_delta`        | `sigma_delta`           | `float` | Desvío de la diferencia               |
+| `alpha`              | `alpha`                 | `float` | Nivel de significancia                |
+| `target_power`       | `target_power`          | `float` | Potencia deseada (para `sample-size`) |
+| `n_samples`          | `n_samples`             | `int`   | Número de muestras (para `power`)     |
+
+---
+
+## ⚙️ 4. Mejores prácticas agregadas
+
+### ✅ Validación robusta
+
+* Frontend: `zod` o funciones custom de validación en `utils/validators.ts`
+* Backend: Pydantic models con `confloat(gt=0, lt=1)` o `conint(gt=0)`
+
+### ✅ Logging y trazabilidad
+
+* Backend con logging estructurado (`uvicorn + logging_config.py`)
+* Logs con timestamp, nivel y endpoint accedido
+
+### ✅ Documentación
+
+* Autogeneración Swagger con `FastAPI`
+* Archivo `openapi.yaml` para exportar y usar en Postman / Redoc
+
+### ✅ Testeo
+
+* Tests en backend con `pytest` (con cobertura para endpoints y funciones estadísticas)
+* Mock de llamadas en frontend (con `msw` si se desea)
+
+### ✅ Mock data de respaldo
+
+* Cuando el backend no esté disponible, la curva debe mostrar datos de ejemplo para no romper la UI.
+
+---
+
+## 📈 5. CI/CD sugerido
+
+### GitHub Actions o GitLab CI
+
+* Test + Linter backend (`pytest`, `flake8`)
+* Test + Build frontend (`npm run build`)
+* Deploy automático con Docker o Vercel/Render
+
+---
+
+## 📦 6. Archivo `.bolt/config.json` (opcional)
+
+```json
+{
+  "backend": {
+    "start": "cd backend && python main.py"
+  },
+  "frontend": {
+    "start": "cd frontend && npm install && npm run dev"
+  }
+}
+```
+
+---
+
+## 🌐 7. API pública preparada
+
+El backend debe permitir CORS para ser consumido desde el frontend:
+
+```python
+from fastapi.middleware.cors import CORSMiddleware
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],  # o frontend URL
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+```
+
+---
+
+## 💡 8. Escalabilidad futura
+
+La app debe permitir fácilmente extender a:
+
+* Otras metodologías estadísticas
+* Otras variables climáticas o biofísicas (ej. N, fósforo, biodiversidad)
+* Comparación de métodos (paired vs unpaired)
+* Exportación a Excel o CSV
+* Login para guardar proyectos de cálculo
+
+---
+
+## 📘 9. Descripción resumida para README.md
+
+> SOC Power Analysis App: Herramienta web científica de código abierto para calcular tamaño de muestra, potencia estadística y curvas de potencia para el monitoreo de carbono en el suelo, basada en FastAPI, React y las mejores prácticas de ingeniería científica. Ideal para auditorías de carbono, estudios agronómicos y programas de MRV.
+
+---
+
+¿Querés que te lo prepare en archivo Markdown y `.bolt/config.json` directamente para que puedas subirlo o importar?
