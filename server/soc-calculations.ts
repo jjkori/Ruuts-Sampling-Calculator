@@ -134,9 +134,9 @@ export function generateCO2SamplesCurve(baseParams: SocAnalysisParams, targetPow
   const data: Array<{co2_sequestering: number, required_samples: number}> = [];
   
   // Generate different CO2 sequestering rates (effect sizes)
-  // Range from 0.1 to 100 t CO2-eq/ha (logarithmic scale)
+  // Range from 0.1 to 100 t CO2-eq/ha (logarithmic scale with more points for smoother curve)
   const co2Rates = [];
-  for (let i = 0.1; i <= 100; i *= 1.2) {
+  for (let i = 0.1; i <= 100; i *= 1.15) {
     co2Rates.push(Number(i.toFixed(2)));
   }
   

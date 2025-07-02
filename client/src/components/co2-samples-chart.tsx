@@ -152,10 +152,12 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
                 <Line 
                   type="monotone" 
                   dataKey="required_samples" 
-                  stroke="hsl(var(--chart-1))" 
-                  strokeWidth={3}
-                  dot={false}
-                  activeDot={{ r: 6, fill: "hsl(var(--chart-1))" }}
+                  stroke="#000000" 
+                  strokeWidth={2}
+                  dot={{ fill: "#f97316", strokeWidth: 0, r: 3 }}
+                  activeDot={{ r: 6, fill: "#f97316", stroke: "#000000", strokeWidth: 2 }}
+                  connectNulls={true}
+                  smoothDataKey="required_samples"
                 />
                 {effectiveCO2Rate > 0 && currentSampleSize && (
                   <ReferenceLine 
@@ -173,7 +175,7 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
         <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-chart-1 rounded-full"></div>
+              <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
               <span>Required Samples Curve</span>
             </div>
             {effectiveCO2Rate > 0 && (
