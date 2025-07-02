@@ -15,6 +15,7 @@ export const socAnalysisSchema = z.object({
 
 export const sampleSizeRequestSchema = socAnalysisSchema.extend({
   target_power: z.number().min(0.1).max(0.99, "Target power must be between 0.1 and 0.99"),
+  safety_factor: z.number().min(1, "Safety factor must be at least 1").max(3, "Safety factor should not exceed 3").optional(),
 });
 
 export const powerCalculationRequestSchema = socAnalysisSchema.extend({

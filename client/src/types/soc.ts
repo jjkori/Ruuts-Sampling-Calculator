@@ -10,6 +10,7 @@ export interface SOCAnalysisParams {
 
 export interface SampleSizeRequest extends SOCAnalysisParams {
   target_power: number;
+  safety_factor?: number;
 }
 
 export interface PowerCalculationRequest extends SOCAnalysisParams {

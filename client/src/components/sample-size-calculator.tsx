@@ -13,6 +13,18 @@ import { z } from "zod";
 import { socApi } from "@/services/soc-api";
 import type { SampleSizeRequest } from "@/types/soc";
 
+type SampleSizeFormData = {
+  mu_1: number;
+  mu_2: number;
+  sigma_1: number;
+  sigma_2: number;
+  rho: number;
+  sigma_delta: number;
+  alpha: number;
+  target_power: number;
+  safety_factor: number;
+};
+
 const sampleSizeSchema = z.object({
   mu_1: z.number().min(0, "Baseline SOC must be positive"),
   mu_2: z.number().min(0, "Target SOC must be positive"),
@@ -22,6 +34,7 @@ const sampleSizeSchema = z.object({
   sigma_delta: z.number().min(0, "Measurement error must be non-negative"),
   alpha: z.number().min(0.001).max(0.1, "Significance level must be between 0.001 and 0.1"),
   target_power: z.number().min(0.1).max(0.99, "Target power must be between 0.1 and 0.99"),
+  safety_factor: z.number().min(1, "Safety factor must be at least 1").max(3, "Safety factor should not exceed 3"),
 });
 
 interface SampleSizeCalculatorProps {
@@ -33,7 +46,7 @@ export default function SampleSizeCalculator({ onParamsChange, onResultChange }:
   const [result, setResult] = useState<number | null>(null);
   const queryClient = useQueryClient();
 
-  const form = useForm<SampleSizeRequest>({
+  const form = useForm<SampleSizeFormData>({
     resolver: zodResolver(sampleSizeSchema),
     defaultValues: {
       mu_1: 40,
@@ -44,6 +57,7 @@ export default function SampleSizeCalculator({ onParamsChange, onResultChange }:
       sigma_delta: 0,
       alpha: 0.05,
       target_power: 0.8,
+      safety_factor: 1.2,
     },
   });
 
