@@ -23,8 +23,8 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
   const [chartData, setChartData] = useState<CO2SamplesDataPoint[]>([]);
 
   const defaultParams: SOCAnalysisParams = {
-    mu_1: 47.62,
-    mu_2: 56.32,
+    mu_1: 40,
+    mu_2: 43,
     sigma_1: 12.35,
     sigma_2: 12.35,
     rho: 0.8,

@@ -36,8 +36,8 @@ export default function SampleSizeCalculator({ onParamsChange, onResultChange }:
   const form = useForm<SampleSizeRequest>({
     resolver: zodResolver(sampleSizeSchema),
     defaultValues: {
-      mu_1: 47.62,
-      mu_2: 56.32,
+      mu_1: 40,
+      mu_2: 43,
       sigma_1: 12.35,
       sigma_2: 12.35,
       rho: 0.8,

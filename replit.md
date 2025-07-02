@@ -98,6 +98,7 @@ The application implements scientific statistical functions based on de Gruijter
 ## Changelog
 
 - July 02, 2025. Initial setup
+- July 02, 2025. Updated default SOC values: Baseline SOC = 40 Tn C, Target SOC = 43 Tn C
 
 ## User Preferences
 

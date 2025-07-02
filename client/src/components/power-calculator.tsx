@@ -37,8 +37,8 @@ export default function PowerCalculator({ onParamsChange, onResultChange, initia
     resolver: zodResolver(powerCalculationSchema),
     defaultValues: {
       n_samples: initialSampleSize || 156,
-      mu_1: 47.62,
-      mu_2: 56.32,
+      mu_1: 40,
+      mu_2: 43,
       sigma_1: 12.35,
       sigma_2: 12.35,
       rho: 0.8,

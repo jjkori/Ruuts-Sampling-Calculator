@@ -17,8 +17,8 @@ export default function PowerCurveChart({ params, currentSampleSize, currentPowe
   const [chartData, setChartData] = useState<PowerCurveDataPoint[]>([]);
 
   const defaultParams: SOCAnalysisParams = {
-    mu_1: 47.62,
-    mu_2: 56.32,
+    mu_1: 40,
+    mu_2: 43,
     sigma_1: 12.35,
     sigma_2: 12.35,
     rho: 0.8,
