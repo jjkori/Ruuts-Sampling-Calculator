@@ -116,10 +116,11 @@ export default function PowerCurveChart({ params, currentSampleSize, currentPowe
                   tick={{ fontSize: 12 }}
                   label={{ 
                     value: 'Sample Size (n)', 
-                    position: 'insideBottom', 
-                    offset: -10,
-                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '500' }
+                    position: 'bottom', 
+                    offset: 5,
+                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '600', fill: 'hsl(var(--foreground))' }
                   }}
+                  height={60}
                 />
                 <YAxis 
                   domain={[0, 1]}
@@ -129,9 +130,10 @@ export default function PowerCurveChart({ params, currentSampleSize, currentPowe
                   label={{ 
                     value: 'Statistical Power', 
                     angle: -90, 
-                    position: 'insideLeft',
-                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '500' }
+                    position: 'outside',
+                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '600', fill: 'hsl(var(--foreground))' }
                   }}
+                  width={80}
                 />
                 <Tooltip 
                   formatter={formatTooltip}
