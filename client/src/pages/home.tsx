@@ -166,10 +166,10 @@ export default function Home() {
             Developed by Julius Koritschoner, power test algorithm by Corina Sanucci / Science Team / Ruuts by Ovis
           </p>
           <p className="text-xs text-muted-foreground">
-            © 2025 Ruuts Holding LLC. Todos los derechos reservados.
+            © 2025 Ruuts Holding LLC. All rights reserved.
           </p>
           <p className="text-xs text-muted-foreground">
-            Trademark and intellectual property of Ruuts Holding LLC. Prohibido su uso sin autorización.
+            Trademark and intellectual property of Ruuts Holding LLC. Unauthorized use prohibited.
           </p>
         </div>
       </div>
