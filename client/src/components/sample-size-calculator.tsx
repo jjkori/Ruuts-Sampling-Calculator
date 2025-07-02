@@ -70,9 +70,11 @@ export default function SampleSizeCalculator({ onParamsChange, onResultChange }:
     },
   });
 
-  const onSubmit = (data: SampleSizeRequest) => {
-    onParamsChange?.(data);
-    calculateMutation.mutate(data);
+  const onSubmit = (data: SampleSizeFormData) => {
+    // Remove safety_factor from the API call parameters
+    const { safety_factor, ...apiParams } = data;
+    onParamsChange?.(apiParams as SampleSizeRequest);
+    calculateMutation.mutate(apiParams as SampleSizeRequest);
   };
 
   const watchedValues = form.watch();
@@ -239,6 +241,32 @@ export default function SampleSizeCalculator({ onParamsChange, onResultChange }:
                   <p className="text-sm text-destructive">{form.formState.errors.target_power.message}</p>
                 )}
               </div>
+
+              {/* Safety Factor */}
+              <div className="space-y-2">
+                <div className="flex items-center space-x-2">
+                  <Label htmlFor="safety_factor">Safety Factor</Label>
+                  <Tooltip>
+                    <TooltipTrigger type="button">
+                      <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Multiplier to add safety margin to sample size calculation (1.0 = no safety, 1.2 = 20% extra samples)</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
+                <Input
+                  id="safety_factor"
+                  type="number"
+                  step="0.1"
+                  min="1.0"
+                  max="3.0"
+                  {...form.register("safety_factor", { valueAsNumber: true })}
+                />
+                {form.formState.errors.safety_factor && (
+                  <p className="text-sm text-destructive">{form.formState.errors.safety_factor.message}</p>
+                )}
+              </div>
             </div>
 
             <Button 
@@ -265,10 +293,39 @@ export default function SampleSizeCalculator({ onParamsChange, onResultChange }:
               <Alert>
                 <CheckCircle className="h-4 w-4" />
                 <AlertDescription>
-                  <div className="space-y-1">
-                    <div className="font-medium">Required Sample Size</div>
-                    <div className="text-2xl font-bold text-primary">{result} samples</div>
-                    <div className="text-sm text-muted-foreground">Based on your statistical parameters</div>
+                  <div className="space-y-3">
+                    <div className="font-medium">Sample Size Results</div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="space-y-1">
+                        <div className="text-sm text-muted-foreground">Statistical minimum per round</div>
+                        <div className="text-lg font-bold text-primary">{result} samples</div>
+                        <div className="text-xs text-muted-foreground">For one measurement round</div>
+                      </div>
+                      
+                      <div className="space-y-1">
+                        <div className="text-sm text-muted-foreground">Total for both rounds</div>
+                        <div className="text-lg font-bold text-orange-600">{result * 2} samples</div>
+                        <div className="text-xs text-muted-foreground">Baseline + follow-up</div>
+                      </div>
+                    </div>
+
+                    {watchedValues.safety_factor && watchedValues.safety_factor > 1 && (
+                      <div className="border-t pt-3">
+                        <div className="space-y-2">
+                          <div className="text-sm font-medium text-muted-foreground">Final recommendation (with safety factor)</div>
+                          <div className="space-y-1">
+                            <div className="text-xs text-muted-foreground">Per round with {((watchedValues.safety_factor - 1) * 100).toFixed(0)}% safety margin</div>
+                            <div className="text-xl font-bold text-green-600">{Math.ceil(result * watchedValues.safety_factor)} samples</div>
+                            <div className="text-xs text-muted-foreground">Total recommended: {Math.ceil(result * watchedValues.safety_factor) * 2} samples</div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="text-xs text-muted-foreground border-t pt-2">
+                      These calculations assume paired sample design with correlation ρ = {watchedValues.rho}
+                    </div>
                   </div>
                 </AlertDescription>
               </Alert>
