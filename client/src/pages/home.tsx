@@ -161,9 +161,15 @@ export default function Home() {
         </Card>
 
         {/* Credits Footer */}
-        <div className="mt-8 text-center py-6 border-t border-border">
+        <div className="mt-8 text-center py-6 border-t border-border space-y-2">
           <p className="text-sm text-muted-foreground">
             Developed by Julius Koritschoner, power test algorithm by Corina Sanucci / Science Team / Ruuts by Ovis
+          </p>
+          <p className="text-xs text-muted-foreground">
+            © 2025 Ruuts Holding LLC. Todos los derechos reservados.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Trademark and intellectual property of Ruuts Holding LLC. Prohibido su uso sin autorización.
           </p>
         </div>
       </div>
