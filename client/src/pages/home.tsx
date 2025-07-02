@@ -159,6 +159,13 @@ export default function Home() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Credits Footer */}
+        <div className="mt-8 text-center py-6 border-t border-border">
+          <p className="text-sm text-muted-foreground">
+            Developed by Julius Koritschoner, power test algorithm by Corina Sanucci / Science Team / Ruuts by Ovis
+          </p>
+        </div>
       </div>
     </div>
   );
