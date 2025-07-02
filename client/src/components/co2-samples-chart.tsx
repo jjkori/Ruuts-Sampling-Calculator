@@ -134,11 +134,10 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
                   tickFormatter={(value) => `${value}`}
                   label={{ 
                     value: 'CO2 Sequestering (t CO2-eq/ha)', 
-                    position: 'bottom', 
-                    offset: 5,
-                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '600', fill: 'hsl(var(--foreground))' }
+                    position: 'insideBottom', 
+                    offset: -10,
+                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '500' }
                   }}
-                  height={60}
                 />
                 <YAxis 
                   scale="log"
@@ -149,10 +148,9 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
                   label={{ 
                     value: 'Required Samples (n)', 
                     angle: -90, 
-                    position: 'outside',
-                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '600', fill: 'hsl(var(--foreground))' }
+                    position: 'insideLeft',
+                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '500' }
                   }}
-                  width={80}
                 />
                 <Tooltip 
                   formatter={formatTooltip}
