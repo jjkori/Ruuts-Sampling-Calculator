@@ -119,7 +119,7 @@ export default function Home() {
                   data={{
                     sampleSize: sampleSizeResult || undefined,
                     power: powerResult || undefined,
-                    parameters: currentParams ? Object.fromEntries(Object.entries(currentParams)) : undefined,
+                    parameters: currentParams as Record<string, number> || undefined,
                     powerCurveData: powerCurveData.length > 0 ? powerCurveData : undefined,
                   }}
                 />
