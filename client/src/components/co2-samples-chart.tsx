@@ -111,8 +111,8 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
           </div>
         </CardTitle>
       </CardHeader>
-      <CardContent>
-        <div className="h-80 w-full">
+      <CardContent className="p-6">
+        <div className="h-96 w-full">
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
               <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
@@ -130,15 +130,27 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
                   stroke="hsl(var(--muted-foreground))"
                   scale="log"
                   domain={['dataMin', 'dataMax']}
+                  tick={{ fontSize: 12 }}
                   tickFormatter={(value) => `${value}`}
-                  label={{ value: 'CO2 Sequestering (t CO2-eq/ha)', position: 'insideBottom', offset: -5 }}
+                  label={{ 
+                    value: 'CO2 Sequestering (t CO2-eq/ha)', 
+                    position: 'insideBottom', 
+                    offset: -10,
+                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '500' }
+                  }}
                 />
                 <YAxis 
                   scale="log"
                   domain={['dataMin', 'dataMax']}
+                  tick={{ fontSize: 12 }}
                   tickFormatter={(value) => `${value}`}
                   stroke="hsl(var(--muted-foreground))"
-                  label={{ value: 'Required Samples (n)', angle: -90, position: 'insideLeft' }}
+                  label={{ 
+                    value: 'Required Samples (n)', 
+                    angle: -90, 
+                    position: 'insideLeft',
+                    style: { textAnchor: 'middle', fontSize: '14px', fontWeight: '500' }
+                  }}
                 />
                 <Tooltip 
                   formatter={formatTooltip}
@@ -146,7 +158,10 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
                   contentStyle={{
                     backgroundColor: "hsl(var(--background))",
                     border: "1px solid hsl(var(--border))",
-                    borderRadius: "6px",
+                    borderRadius: "8px",
+                    boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                    fontSize: "14px",
+                    padding: "12px"
                   }}
                 />
                 <Line 
@@ -171,20 +186,25 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
           )}
         </div>
 
-        <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
-              <span>Required Samples Curve</span>
-            </div>
-            {effectiveCO2Rate > 0 && (
+        <div className="mt-6 p-4 bg-muted/30 rounded-lg">
+          <div className="flex items-center justify-between text-sm">
+            <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2">
-                <div className="w-3 h-3 bg-destructive rounded-full"></div>
-                <span>Current CO2 Rate</span>
+                <div className="w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-sm"></div>
+                <span className="font-medium text-foreground">Required Samples Curve</span>
               </div>
-            )}
+              {effectiveCO2Rate > 0 && (
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-destructive rounded-full"></div>
+                  <span>Current CO2 Rate</span>
+                </div>
+              )}
+            </div>
+            <div className="text-right">
+              <span className="text-muted-foreground">Target Power: </span>
+              <span className="font-semibold text-primary">{(targetPower * 100).toFixed(0)}%</span>
+            </div>
           </div>
-          <span>Target Power: {(targetPower * 100).toFixed(0)}%</span>
         </div>
       </CardContent>
     </Card>
