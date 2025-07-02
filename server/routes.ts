@@ -13,6 +13,7 @@ import {
   calculateSampleSizePrecise, 
   calculatePowerPrecise, 
   generatePowerCurveData,
+  generateCO2SamplesCurve,
   validateSOCParameters 
 } from "./soc-calculations";
 
@@ -86,6 +87,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ data });
     } catch (error) {
       console.error("Error generating power curve:", error);
+      res.status(400).json({ 
+        message: error instanceof Error ? error.message : "Invalid parameters" 
+      });
+    }
+  });
+
+  // New endpoint for CO2 sequestering vs required samples curve
+  app.post("/api/co2-samples-curve", async (req, res) => {
+    try {
+      const params = socAnalysisSchema.parse(req.body);
+      const targetPower = req.body.target_power || 0.8;
+      
+      // Validate SOC parameters
+      const validation = validateSOCParameters(params);
+      if (!validation.valid) {
+        return res.status(400).json({ 
+          message: "Invalid parameters", 
+          errors: validation.errors 
+        });
+      }
+      
+      const data = generateCO2SamplesCurve(params, targetPower);
+      
+      res.json({ data });
+    } catch (error) {
+      console.error("Error generating CO2 samples curve:", error);
       res.status(400).json({ 
         message: error instanceof Error ? error.message : "Invalid parameters" 
       });

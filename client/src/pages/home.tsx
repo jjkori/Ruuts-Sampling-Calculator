@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import SampleSizeCalculator from "@/components/sample-size-calculator";
 import PowerCalculator from "@/components/power-calculator";
 import PowerCurveChart from "@/components/power-curve-chart";
+import CO2SamplesChart from "@/components/co2-samples-chart";
 import SummaryCard from "@/components/summary-card";
 import ExportOptions from "@/components/export-options";
 import type { SampleSizeRequest, PowerCalculationRequest, PowerCurveDataPoint } from "@/types/soc";
@@ -89,11 +90,22 @@ export default function Home() {
 
               {/* Right Column: Visualization */}
               <div className="space-y-6">
-                <PowerCurveChart 
-                  params={currentParams || undefined}
-                  currentSampleSize={sampleSizeResult || undefined}
-                  currentPower={powerResult || undefined}
-                />
+                <TabsContent value="sample-size" className="mt-0">
+                  <CO2SamplesChart 
+                    params={currentParams || undefined}
+                    targetPower={currentParams && 'target_power' in currentParams ? currentParams.target_power : 0.8}
+                    currentCO2Rate={currentParams ? Math.abs(currentParams.mu_2 - currentParams.mu_1) : undefined}
+                    currentSampleSize={sampleSizeResult || undefined}
+                  />
+                </TabsContent>
+                
+                <TabsContent value="power" className="mt-0">
+                  <PowerCurveChart 
+                    params={currentParams || undefined}
+                    currentSampleSize={sampleSizeResult || undefined}
+                    currentPower={powerResult || undefined}
+                  />
+                </TabsContent>
 
                 <SummaryCard 
                   mu_1={currentParams?.mu_1}
@@ -107,7 +119,7 @@ export default function Home() {
                   data={{
                     sampleSize: sampleSizeResult || undefined,
                     power: powerResult || undefined,
-                    parameters: currentParams || undefined,
+                    parameters: currentParams ? Object.fromEntries(Object.entries(currentParams)) : undefined,
                     powerCurveData: powerCurveData.length > 0 ? powerCurveData : undefined,
                   }}
                 />

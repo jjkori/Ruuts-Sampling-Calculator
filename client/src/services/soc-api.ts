@@ -27,6 +27,14 @@ export const socApi = {
     return response.json();
   },
 
+  getCO2SamplesCurve: async (params: SOCAnalysisParams, targetPower?: number): Promise<{data: Array<{co2_sequestering: number, required_samples: number}>}> => {
+    const response = await apiRequest("POST", "/api/co2-samples-curve", { 
+      ...params, 
+      target_power: targetPower 
+    });
+    return response.json();
+  },
+
   healthCheck: async (): Promise<{ status: string; timestamp: string }> => {
     const response = await apiRequest("GET", "/api/health");
     return response.json();

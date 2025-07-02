@@ -70,7 +70,7 @@ export function calculateSampleSizePrecise(params: SampleSizeRequest): number {
   const maxIterations = 1000;
   
   while (Math.abs(power - target_power) > 0.001 && iterations < maxIterations) {
-    const standardError = calculateStandardError({ mu_1, mu_2, sigma_1, sigma_2, rho, sigma_delta }, n);
+    const standardError = calculateStandardError({ mu_1, mu_2, sigma_1, sigma_2, rho, sigma_delta, alpha }, n);
     const t = meanDifference / standardError;
     
     // Calculate power using normal approximation
@@ -95,7 +95,7 @@ export function calculatePowerPrecise(params: PowerCalculationRequest): number {
   const { mu_1, mu_2, sigma_1, sigma_2, rho, sigma_delta, alpha, n_samples } = params;
   
   const meanDifference = Math.abs(mu_2 - mu_1);
-  const standardError = calculateStandardError({ mu_1, mu_2, sigma_1, sigma_2, rho, sigma_delta }, n_samples);
+  const standardError = calculateStandardError({ mu_1, mu_2, sigma_1, sigma_2, rho, sigma_delta, alpha }, n_samples);
   const zAlpha = normalInverse(1 - alpha / 2); // Two-tailed test
   
   if (standardError === 0) {
@@ -124,6 +124,41 @@ export function generatePowerCurveData(params: SocAnalysisParams, maxSamples: nu
   for (const n of sampleSizes) {
     const power = calculatePowerPrecise({ ...params, n_samples: n, alpha });
     data.push({ sample_size: n, power });
+  }
+  
+  return data;
+}
+
+// Generate double-logarithmic curve: CO2 sequestering vs required samples
+export function generateCO2SamplesCurve(baseParams: SocAnalysisParams, targetPower: number = 0.8): Array<{co2_sequestering: number, required_samples: number}> {
+  const data: Array<{co2_sequestering: number, required_samples: number}> = [];
+  
+  // Generate different CO2 sequestering rates (effect sizes)
+  // Range from 0.1 to 100 t CO2-eq/ha (logarithmic scale)
+  const co2Rates = [];
+  for (let i = 0.1; i <= 100; i *= 1.2) {
+    co2Rates.push(Number(i.toFixed(2)));
+  }
+  
+  for (const co2Rate of co2Rates) {
+    // Create modified parameters with this effect size
+    const modifiedParams: SampleSizeRequest = {
+      ...baseParams,
+      mu_1: baseParams.mu_1,
+      mu_2: baseParams.mu_1 + co2Rate, // Add the CO2 sequestering effect
+      target_power: targetPower
+    };
+    
+    try {
+      const requiredSamples = calculateSampleSizePrecise(modifiedParams);
+      data.push({ 
+        co2_sequestering: co2Rate, 
+        required_samples: requiredSamples 
+      });
+    } catch (error) {
+      // Skip points that cause calculation errors
+      continue;
+    }
   }
   
   return data;
