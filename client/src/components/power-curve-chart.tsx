@@ -133,10 +133,11 @@ export default function PowerCurveChart({ params, currentSampleSize, currentPowe
                 <Line 
                   type="monotone" 
                   dataKey="power" 
-                  stroke="hsl(var(--primary))" 
-                  strokeWidth={3}
-                  dot={false}
-                  activeDot={{ r: 6, fill: "hsl(var(--primary))" }}
+                  stroke="#000000" 
+                  strokeWidth={2}
+                  dot={{ fill: "#f97316", strokeWidth: 0, r: 3 }}
+                  activeDot={{ r: 6, fill: "#f97316", stroke: "#000000", strokeWidth: 2 }}
+                  connectNulls={true}
                 />
                 {currentSampleSize && currentPower && (
                   <ReferenceLine 
@@ -154,7 +155,7 @@ export default function PowerCurveChart({ params, currentSampleSize, currentPowe
         <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
-              <div className="w-3 h-3 bg-primary rounded-full"></div>
+              <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
               <span>Power Curve</span>
             </div>
             {currentSampleSize && (

@@ -115,9 +115,9 @@ export function generatePowerCurveData(params: SocAnalysisParams, maxSamples: nu
   const { alpha } = params;
   const data: Array<{sample_size: number, power: number}> = [];
   
-  // Generate points for power curve
+  // Generate points for power curve with more density for smoother visualization
   const sampleSizes = [];
-  for (let i = 5; i <= maxSamples; i += Math.max(1, Math.floor(maxSamples / 50))) {
+  for (let i = 5; i <= maxSamples; i += Math.max(1, Math.floor(maxSamples / 80))) {
     sampleSizes.push(i);
   }
   

@@ -157,7 +157,6 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
                   dot={{ fill: "#f97316", strokeWidth: 0, r: 3 }}
                   activeDot={{ r: 6, fill: "#f97316", stroke: "#000000", strokeWidth: 2 }}
                   connectNulls={true}
-                  smoothDataKey="required_samples"
                 />
                 {effectiveCO2Rate > 0 && currentSampleSize && (
                   <ReferenceLine 
