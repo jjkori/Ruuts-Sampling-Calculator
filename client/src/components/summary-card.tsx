@@ -64,7 +64,7 @@ export default function SummaryCard({
         <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
           <p className="text-sm text-blue-700 dark:text-blue-300">
             <Lightbulb className="w-4 h-4 inline mr-1" />
-            Based on de Gruijter et al. (2016) methodology for SOC monitoring statistical analysis.
+            Based on a paired two-sided z-test for detecting a change in SOC stocks.
           </p>
         </div>
       </CardContent>

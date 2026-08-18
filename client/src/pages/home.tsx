@@ -9,6 +9,7 @@ import CO2SamplesChart from "@/components/co2-samples-chart";
 import SummaryCard from "@/components/summary-card";
 import ExportOptions from "@/components/export-options";
 import type { SampleSizeRequest, PowerCalculationRequest, PowerCurveDataPoint } from "@/types/soc";
+import { SOC_TO_CO2EQ } from "@shared/schema";
 
 export default function Home() {
   const [currentParams, setCurrentParams] = useState<SampleSizeRequest | PowerCalculationRequest | null>(null);
@@ -94,7 +95,7 @@ export default function Home() {
                   <CO2SamplesChart 
                     params={currentParams || undefined}
                     targetPower={currentParams && 'target_power' in currentParams ? currentParams.target_power : 0.8}
-                    currentCO2Rate={currentParams ? Math.abs(currentParams.mu_2 - currentParams.mu_1) : undefined}
+                    currentCO2Rate={currentParams ? Math.abs(currentParams.mu_2 - currentParams.mu_1) * SOC_TO_CO2EQ : undefined}
                     currentSampleSize={sampleSizeResult || undefined}
                   />
                 </TabsContent>
@@ -135,8 +136,7 @@ export default function Home() {
             <div className="prose prose-slate dark:prose-invert max-w-none">
               <p className="text-muted-foreground leading-relaxed">
                 This application provides statistical power analysis for soil organic carbon (SOC) monitoring studies. 
-                It implements the methodology described in de Gruijter et al. (2016) for determining optimal sample sizes 
-                and assessing the power to detect changes in soil carbon stocks. The tool is designed for researchers, 
+                It uses a paired two-sided z-test to determine sample sizes and the power to detect changes in soil carbon stocks. The tool is designed for researchers, 
                 agronomists, and carbon monitoring professionals conducting longitudinal SOC studies.
               </p>
               <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">

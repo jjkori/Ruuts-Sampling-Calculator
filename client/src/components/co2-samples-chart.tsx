@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import { socApi } from "@/services/soc-api";
 import type { SOCAnalysisParams } from "@/types/soc";
+import { SOC_TO_CO2EQ } from "@shared/schema";
 
 interface CO2SamplesChartProps {
   params?: SOCAnalysisParams;
@@ -72,7 +73,7 @@ export default function CO2SamplesChart({ params, targetPower = 0.8, currentCO2R
   };
 
   // Calculate current CO2 rate from parameters if not provided
-  const effectiveCO2Rate = currentCO2Rate || (params ? Math.abs(params.mu_2 - params.mu_1) : 0);
+  const effectiveCO2Rate = currentCO2Rate || (params ? Math.abs(params.mu_2 - params.mu_1) * SOC_TO_CO2EQ : 0);
 
   return (
     <Card className="w-full">

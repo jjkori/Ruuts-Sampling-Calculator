@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Zap, AlertCircle } from "lucide-react";
+import { Zap, AlertCircle, HelpCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { z } from "zod";
 import { socApi } from "@/services/soc-api";
 import type { PowerCalculationRequest } from "@/types/soc";
@@ -155,7 +156,17 @@ export default function PowerCalculator({ onParamsChange, onResultChange, initia
 
             {/* Measurement Error */}
             <div className="space-y-2">
-              <Label htmlFor="power_sigma_delta">Measurement Error (σ_δ)</Label>
+              <div className="flex items-center space-x-2">
+                <Label htmlFor="power_sigma_delta">Measurement Error (σ_δ)</Label>
+                <Tooltip>
+                  <TooltipTrigger type="button">
+                    <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>Lab error of a single measurement. Applied independently at baseline and follow-up (2σδ²).</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
               <Input
                 id="power_sigma_delta"
                 type="number"

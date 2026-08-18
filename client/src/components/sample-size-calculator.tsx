@@ -198,7 +198,17 @@ export default function SampleSizeCalculator({ onParamsChange, onResultChange }:
 
               {/* Measurement Error */}
               <div className="space-y-2">
-                <Label htmlFor="sigma_delta">Measurement Error (σ_δ)</Label>
+                <div className="flex items-center space-x-2">
+                  <Label htmlFor="sigma_delta">Measurement Error (σ_δ)</Label>
+                  <Tooltip>
+                    <TooltipTrigger type="button">
+                      <HelpCircle className="w-4 h-4 text-muted-foreground" />
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Lab error of a single measurement. Applied independently at baseline and follow-up (2σδ²).</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </div>
                 <Input
                   id="sigma_delta"
                   type="number"

@@ -4,7 +4,7 @@ export interface SOCAnalysisParams {
   sigma_1: number;   // Std dev baseline
   sigma_2: number;   // Std dev target
   rho: number;       // Correlation
-  sigma_delta: number; // Measurement error
+  sigma_delta: number; // Lab error of a single measurement (applied at both times)
   alpha: number;     // Significance level
 }
 

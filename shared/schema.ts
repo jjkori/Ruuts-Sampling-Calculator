@@ -2,6 +2,9 @@ import { pgTable, text, serial, integer, boolean, real } from "drizzle-orm/pg-co
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+/** t CO2-eq per t C (44/12) */
+export const SOC_TO_CO2EQ = 44 / 12;
+
 // SOC Analysis schemas
 export const socAnalysisSchema = z.object({
   mu_1: z.number().min(0, "Baseline SOC must be positive"),

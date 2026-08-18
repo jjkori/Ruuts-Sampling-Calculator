@@ -1,9 +1,9 @@
 /**
  * SOC Power Analysis Statistical Functions
- * Based on de Gruijter et al. (2016) methodology
+ * Paired two-sided z-test for detecting a change in SOC stocks.
  */
 
-import { SocAnalysisParams, SampleSizeRequest, PowerCalculationRequest } from "@shared/schema";
+import { SocAnalysisParams, SampleSizeRequest, PowerCalculationRequest, SOC_TO_CO2EQ } from "@shared/schema";
 
 // Normal distribution cumulative distribution function approximation
 function normalCDF(x: number): number {
@@ -38,13 +38,14 @@ function normalInverse(p: number): number {
   return x;
 }
 
-// Calculate standard error of the difference
-function calculateStandardError(params: SocAnalysisParams, n: number): number {
+// Variance of a paired SOC difference, including lab error at both times
+function differenceVariance(params: SocAnalysisParams): number {
   const { sigma_1, sigma_2, rho, sigma_delta } = params;
-  
-  // Standard error based on paired t-test for SOC monitoring
-  const variance = (sigma_1 * sigma_1 + sigma_2 * sigma_2 - 2 * rho * sigma_1 * sigma_2 + sigma_delta * sigma_delta) / n;
-  return Math.sqrt(variance);
+  return sigma_1 * sigma_1 + sigma_2 * sigma_2 - 2 * rho * sigma_1 * sigma_2 + 2 * sigma_delta * sigma_delta;
+}
+
+function calculateStandardError(params: SocAnalysisParams, n: number): number {
+  return Math.sqrt(differenceVariance(params) / n);
 }
 
 // Calculate effect size (Cohen's d equivalent for SOC)
@@ -58,36 +59,29 @@ function calculateEffectSize(params: SocAnalysisParams): number {
 // Calculate required sample size for given power
 export function calculateSampleSizePrecise(params: SampleSizeRequest): number {
   const { mu_1, mu_2, sigma_1, sigma_2, rho, sigma_delta, alpha, target_power } = params;
-  
+
   const meanDifference = Math.abs(mu_2 - mu_1);
+  if (meanDifference < 1e-12) {
+    throw new Error("Baseline and target SOC must differ to calculate sample size");
+  }
+
   const zAlpha = normalInverse(1 - alpha / 2); // Two-tailed test
   const zBeta = normalInverse(target_power);
-  
-  // Iterative approach to find sample size
-  let n = 10;
-  let power = 0;
-  let iterations = 0;
-  const maxIterations = 1000;
-  
-  while (Math.abs(power - target_power) > 0.001 && iterations < maxIterations) {
-    const standardError = calculateStandardError({ mu_1, mu_2, sigma_1, sigma_2, rho, sigma_delta, alpha }, n);
-    const t = meanDifference / standardError;
-    
-    // Calculate power using normal approximation
-    power = 1 - normalCDF(zAlpha - t) + normalCDF(-zAlpha - t);
-    
-    if (power < target_power) {
-      n = Math.ceil(n * 1.1); // Increase sample size
-    } else if (power > target_power + 0.01) {
-      n = Math.max(1, Math.floor(n * 0.95)); // Decrease sample size
-    } else {
-      break;
-    }
-    
-    iterations++;
+  const sigmaD2 = differenceVariance(params);
+
+  let n = Math.max(1, Math.ceil(((zAlpha + zBeta) ** 2 * sigmaD2) / (meanDifference ** 2)));
+
+  const powerParams = { mu_1, mu_2, sigma_1, sigma_2, rho, sigma_delta, alpha };
+
+  while (calculatePowerPrecise({ ...powerParams, n_samples: n }) < target_power) {
+    n++;
   }
-  
-  return Math.max(1, Math.ceil(n));
+
+  while (n > 1 && calculatePowerPrecise({ ...powerParams, n_samples: n - 1 }) >= target_power) {
+    n--;
+  }
+
+  return n;
 }
 
 // Calculate statistical power for given sample size
@@ -141,11 +135,11 @@ export function generateCO2SamplesCurve(baseParams: SocAnalysisParams, targetPow
   }
   
   for (const co2Rate of co2Rates) {
-    // Create modified parameters with this effect size
+    const deltaC = co2Rate / SOC_TO_CO2EQ;
     const modifiedParams: SampleSizeRequest = {
       ...baseParams,
       mu_1: baseParams.mu_1,
-      mu_2: baseParams.mu_1 + co2Rate, // Add the CO2 sequestering effect
+      mu_2: baseParams.mu_1 + deltaC,
       target_power: targetPower
     };
     
